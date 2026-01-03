@@ -1,0 +1,118 @@
+三维数据水体多次波压制模块 参数说明
+三维海上数据水体多次波压制模块说明。
+一、运行环境 
+1、硬件环境：多计算节点计算机集群。
+2、模块运行环境为linux操作系统，需支持c++11，需配置MPI并行函数库。1.以配置好的函数库路径更新系统路径；2.将需要处理的.sgy数据放在目标路径下；3.执行命令 ”bash compile.sh” 运行编译脚本，生成可执行文件mpi.MWD.fielddata.out；4.在参数卡MWD3d.000.par中填写好输入参数，在nodefile文件中输入需要发作业的节点名及进程数；5.执行 ”nohup bash run.000.sh &” 命令运行程序，run.000.sh中可修改参数卡路径。
+二、程序说明
+1.模块编译：
+执行命令 ”bash compile.sh” 运行编译脚本，生成可执行文件；
+2.数据输入/输出：
+输入数据为标准.sgy格式的三维共炮点道集数据，按炮点激发顺序排列（单个数据文件可包含多炮数据，相同炮的数据道需要相邻排列），放在程序读取路径下，数据路径在参数表中输入；程序可以输出每个单炮的预测结果（多个裸二进制文件），以及所有炮的预测结果（单个SEG-Y文件）。
+3.模块参数：
+需要注意将道头信息放置在标准.sgy格式的道头中(参数卡中添加了坐标的关键字输入)；填写完参数后执行 ”nohup bash run.000.sh &” 命令读取参数卡并运行程序。程序参数填写在参数卡文件MWD3d.000.par中，参数含义简介如下：
+1.	dataIsSuFile=0; 输入是否为.su格式数据，如果为SEG-Y格式数据则填0；
+2.	InputData=./data/T3002.sgy; 输入数据的路径及文件名，参数输入格式为：path/filename.segy；
+3.	doOutputResult=1; 是否输出完整大小的结果文件；填1为输出，程序会先在路径下创建一个与输入数据相同大小的空文件，并将运行结果写入该文件；如果路径下已经存在同名且同大小的文件，则不会重新创建；填0为不输出。
+4.	OutputMultipleModelResult=./result/T3002.multiple.sgy; 输出多次波预测模型完整结果的路径及文件名：path/filename.segy
+5.	outputSwapMultipleModel=0; 是否输出中间文件；填1为输出，中间文件为单个炮道集的多次波预测模型，文件按炮顺序编号，裸二进制数据；填0则不输出。
+6.	OutputMultipleModelSwap=./swap/multiple.bin.swap; 输出中间文件的路径及文件名。
+7.	ncpu=15; 单个进程调用的线程数，即处理一炮数据用的cpu数量。
+8.	dataGatherBegIndex=0; 程序处理的起始炮点在整个输入文件中的位置顺序：通常取0；（如果程序在处理在比如第13炮数据时中断，可以将该参数填为13，程序将接下去处理包括第13炮及之后的数据）；
+9.	dataGatherNum=999999999; 程序处理的最大炮集数量。
+10.	keySx=sx; 震源x坐标在道头中的位置关键字；
+11.	keySy=sy; 震源y坐标在道头中的位置关键字；
+12.	keyGx=gx; 检波点x坐标在道头中的位置关键字；
+13.	keyGy=gy; 检波点y坐标在道头中的位置关键字；
+14.	keyNodeDepth=sdepth; 炮点放置深度在道头中的位置（OBN共检波点道集有炮检互易情况，此时关键字参数需调换）；
+15.	keyWaterDepth=gwdep; 水深信息在道头中的位置关键字；
+16.	timeUnitTrans=1000000.0; 将道头时间单位转换为秒：微秒转秒为1000000.0；
+17.	spaceUnitTrans=1.0; 将空间单位转换为米：分米转米为10.0，米转米为1.0；
+18.	doMultiplePrediction=1; 是否执行多次波预测处理流程，填1为执行，填0为不执行。
+19.	fmin=1.0; 多次波预测数据最小频带，单位Hz；
+20.	fmax=120.0; 多次波预测数据最大频带，单位Hz；
+21.	waterVelocity=1520.0; 水层平均声波速度，单位m/s；
+22.	theta=86.076; 将观测系统的测线走向，旋转至东西走向所需要逆时针旋转的度数；可为负数；
+23.	dataMeshSizeModify=1; 让程序自动判断数据网格，通常1；
+24.	nx=480; 单条测线数据网格点数；
+25.	ny=12; 测线网格数（程序不自动判断时将使用该组输入的网格点数）；
+26.	nt=4096; 时间采样点数；
+27.	dx=12.5; 单测线内检波点间隔：平均值，单位米，见采集参数表；
+28.	dy=100.0; 相邻两条测线间隔：平均值，单位米，见采集参数表；
+29.	dt=0.002; 时间采样间隔，单位秒；
+30.	nxInterTimes =0; 单测线内插值次数；
+31.	nyInterTimes =3; 测线间插值次数（每增加一次内插次数，则测线间距减半，如插值3次有：100502512.5）；
+32.	systemDelayTime=0.2; 直达波切除的顶点时间位置，单位秒；
+33.	cutSlopeMax=2550; 直达波切除的最大视速度；
+34.	cutSlopeMin=2050; 直达波切除的最小视速度；
+35.	nxZeroOffsetExtra=60; 每条缆线近偏移距延拓补偿的数据道数，补偿数据道的间隔与原输入数据的间隔相同；
+36.	VrmsGrad=200.0; 估计的海底以下层速度梯度，单位为每秒增加的m/s；
+37.	nxLeftWin=650.0; 左边的数据加窗宽度，单位米;
+38.	nxRightWin=650.0; 右边的数据加窗宽度，单位米;
+39.	nyUpWin=150.0; 上边的数据加窗宽度，单位米;
+40.	nyDownWin=150.0; 下边的数据加窗宽度，单位米；（数据窗对边缘数据衰减，抗截断噪声，此时观测系统已旋转至东西走向）；
+41.	maxAperture=3000000.0; 预测多次要求的最大数据孔径，通常取较大值不限制，单位米；
+42.	xMinAperture=100.0; 取[dx,∞]，最小径向孔径，单位米；
+43.	yMinAperture=100.0; 取[dy,∞]，最小垂向孔径，单位米；
+44.	eccentricity=1.01; 取[1,∞]，椭圆离心率，越大则垂向孔径越大；
+45.	focusExpandOffset=1.01; 取[1,∞]，调整孔径覆盖范围；
+46.	focusMoveOffset=0.25; 取[0,1]，调整孔径覆盖范围；
+47.	weightMax=0.99; 取[0,1]，值越大数据孔径过渡越平滑；
+48.	weightPow=1.5; 通常固定；
+49.	exit=; 退出标识符，标识参数读取结束
+
+4.参数实例：
+多次波预测参数卡如下：
+========================================================
+dataIsSuFile=0;
+InputData=../9.field.MWD.kiff/data/T3002.sgy;
+========================================================
+doOutputResult=1;
+OutputMultipleModelResult=./result/T3002.multiple.sgy;
+outputSwapMultipleModel=0;
+OutputMultipleModelSwap=./swap/multiple.bin.swap;
+========================================================
+ncpu=15;
+dataGatherBegIndex=0;
+dataGatherNum=999999999;
+keySx=sx;
+keySy=sy;
+keyGx=gx;
+keyGy=gy;
+keyNodeDepth=sdepth;
+keyWaterDepth=gwdep;
+timeUnitTrans=1000000.0;
+spaceUnitTrans=1.0;
+========================================================
+doMultiplePrediction=1;
+fmin=1.0;
+fmax=120.0; 
+waterVelocity=1520.0;
+theta=86.076;
+dataMeshSizeModify=1;
+nx=492;
+ny=17;
+nt=4096;
+dx=12.5;
+dy=100.0;
+dt=0.002;
+nxInterTimes=0; 
+nyInterTimes=3;
+systemDelayTime=0.2;
+cutSlopeMax=2550;
+cutSlopeMin=2050;
+nxZeroOffsetExtra=60;
+VrmsGrad=200.0;
+nxLeftWin=650.0;
+nxRightWin=650.0;
+nyUpWin=150.0;
+nyDownWin=150.0;
+maxAperture=3000000.0;
+xMinAperture=100.0;
+yMinAperture=100.0;
+eccentricity=1.01;
+focusExpandOffset=1.01;
+focusMoveOffset=0.25;
+weightMax=0.99;
+weightPow=1.5;
+exit=;
+
