@@ -1,0 +1,26 @@
+GetOneLayerPriRefTravelTime2d(allSufPriRef,\
+    obj.vp2d, layerDepVec, 0, obj.dx, obj.dz, obj.ncpu,0,0);
+fmat priRefTime=GetOneShotPriRefTravelTime2d(allSufPriRef,obj.nt,obj.dt,obj.sxNow);
+obj.WriteOneGatherData(priRefTime,"./4.swap/priRefRay.ek.dat",layerIndel);
+
+filePar="./001.CRMD2d.par"
+code="./001.CRMD2d.Oneshot.cpp"
+proc="./001.out"
+
+rm -f $proc
+#生成fortranCode.o
+gfortran -O3 -c ./1.inc/xj.ray.f90/caltime.sigle.f90 -o ./4.swap/caltime.sigle.o 
+
+#生成main.o
+g++ -O3 -c $code -o ./4.swap/main.o -fopenmp
+
+#生成program test
+g++ -O3 -o $proc ./4.swap/*.o -lgfortran -lpthread -fopenmp -lblas -llapack
+
+#运行程序
+time $proc $filePar 1
+rm -f *.mod
+
+#c++ -O3 $code -o $proc -lpthread -fopenmp 
+#Run and input Par:
+#time $proc $filePar 1

@@ -1,0 +1,97 @@
+== Par List of CRMD3d, @Xiang Jian, WPI, Tongji, 20240908 ==
+============================================================
+====================== Input/Output file-path + file-name ==
+vel1D={1500.0,2200.0};
+cutSlopeMinVel={1500.0,2050.0};
+cutSlopeMaxVel={2200.0,2550.0};
+fileinVel=null;
+fileinLayerDepth=null;
+fileinDataCS=./data/OBN.DF11/2413.1240320.41344.demultiple.3.su;
+fileoutMultiplePrediction=./data/OBN.DF11/2413.1240320.41344.multiple.3.su;
+fileoutDeMultipleData=./data/OBN.DF11/2413.1240320.41344.demultiple.3-2.su;
+fileoutMatchedMultiple=./data/OBN.DF11/2413.1240320.41344.match.3.su;
+fileDataSwap=./data/OBN.DF11/df11.;
+==
+====================================== .su head key words ==
+keySx=sx;
+keySy=sy;
+keyGx=gx;
+keyGy=gy;
+keyWaterDepth=swdep;
+keyNodeDepth=gelev;
+==
+========================= Flow process control parameters ==
+isInputSuFile=1;
+doDataGridSizeModify=1;
+useHeadWaterDepthOnly=1;
+doSufaceMultiplePrediction=1;
+doInterbedMultiplePrediction=0;
+doAdaptiveSubtraction=1;
+dataGroupBegIndex=0;
+dataGroupGap=1;
+dataGroupProcNum=1;
+==
+================== Regularization parameters of data grid ==
+nx=325;
+ny=129;
+nz=200;
+nt=4097;
+dx=50;
+dy=25;
+dz=5.0;
+dt=0.002;
+timeUnitTrans=1000000.0;
+spaceUnitTrans=1.0;
+interTimesByRow=2;
+interTimesByCol=1;
+nearOffsetExpand=0.0;
+VrmsGradient=200.0;
+xLeftWinWide=200.0;
+xRightWinWide=200.0;
+yUpWinWide=200.0;
+yDownWinWide=200.0;
+maxOneBatchNumTrace=999999999;
+==
+========================== Multiple prediction parameters ==
+nthread=10;
+fmin=0.1;
+fmax=120.0;
+systemDelayTime=0.1;
+cutTimeWinWide=0.05;
+waterVelocity=1520.0;
+nlayer=1;
+predictIndexLayerOnly=0;
+ilayerShallowRef=-1;
+ilayerDeepRef=-1;
+==
+======== Data aperture parameters for multiple prediction ==
+minAperture=300.0;
+offsetEnhance=0.15;
+==
+========================== Adaptive subtraction parameters ==
+batchNum=4;
+matchLoopNum=1;
+matchLevelNum=0;
+wienerFilterLength=5;
+wienerTimeSlideGap=10;
+wienerDataTimeLength=150;
+wienerMultiTraceNum=1;
+wienerMulPhaseShiftNum=4;
+wienerMulTimeShiftNum=0;
+wienerMulTimeShiftGap=5;
+wienerTikhonovFactor=0.01;
+==
+============================================================
+exit=;
+
+
+= "exit=;" Is an exit identifier;
+= The input format is: "ParName=ParValue;"
+= The Parameter-Name is fixed;
+= Parameter input line by line, CanNot contain Spaces;
+= Writing the '=' at the first word will skip this line;
+= The order of parameter input line can be swapped;
+= Unuseful Parameter-lines can be deleted;
+============================================================
+
+
